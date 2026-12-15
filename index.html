@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>பத்தாம் வகுப்பு அறிவியல் - 4 பக்க வினாத்தாள் உருவாக்கி</title>
+    <title>பத்தாம் வகுப்பு அறிவியல் - பாடம் வாரியான வினாத்தாள் உருவாக்கி</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -35,13 +35,19 @@
             font-size: 14px;
             min-width: 115px;
         }
-        .edit-row input {
+        .edit-row input, .edit-row select {
             flex: 1;
-            padding: 7px 12px;
+            padding: 8px 12px;
             font-size: 14.5px;
             font-family: inherit;
             border: 1.5px solid #cbd5e1;
             border-radius: 6px;
+            background: #fff;
+        }
+        .edit-row select {
+            font-weight: bold;
+            color: #1e3a8a;
+            border-color: #3b82f6;
         }
         .btn-group {
             display: flex;
@@ -74,19 +80,27 @@
         .btn-print { background-color: #059669; }
         .btn-print:hover { background-color: #047857; }
 
-        /* 4 பக்க A4 தொடர்ச்சியான தாள் அமைப்பு */
+        /* தொடர்ச்சியான வினாத்தாள் வடிவமைப்பு */
         .paper-sheet {
             width: 210mm;
-            min-height: 1188mm;
-            max-height: 1188mm;
+            min-height: 594mm;
             margin: 0 auto;
             background: #ffffff;
             padding: 11mm 14mm;
             box-shadow: 0 0 15px rgba(0,0,0,0.15);
             position: relative;
-            overflow: hidden;
             background-image: linear-gradient(to bottom, transparent 296.5mm, #94a3b8 296.5mm, #94a3b8 297mm);
             background-size: 100% 297mm;
+        }
+        .paper-sheet.four-pages {
+            min-height: 1188mm;
+            max-height: 1188mm;
+            overflow: hidden;
+        }
+        .paper-sheet.two-pages {
+            min-height: 594mm;
+            max-height: 594mm;
+            overflow: hidden;
         }
 
         .header {
@@ -158,7 +172,7 @@
         }
         .diagram-box {
             text-align: center;
-            margin: 5px 0;
+            margin: 4px 0;
         }
         .diagram-box canvas {
             border: 1px solid #64748b;
@@ -183,13 +197,13 @@
             body { background: none; padding: 0; margin: 0; }
             .control-panel { display: none !important; }
             .paper-sheet {
-                width: 100%;
-                min-height: auto;
-                max-height: none;
-                padding: 0;
-                margin: 0;
-                box-shadow: none;
-                background-image: none;
+                width: 100% !important;
+                min-height: auto !important;
+                max-height: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                background-image: none !important;
             }
             .section-title, table.qp-table th {
                 background-color: #f1f5f9 !important;
@@ -207,6 +221,15 @@
         <input type="text" id="schoolInput" value="அரசு உயர்நிலைப்பள்ளி, பாலவாடி, தருமபுரி மாவட்டம் - 636809">
     </div>
     <div class="edit-row">
+        <label for="subjectSelect">பாடம் தேர்வு:</label>
+        <select id="subjectSelect">
+            <option value="all">அனைத்தும் (இயற்பியல், வேதியியல் & உயிரியல் - 75 மதிப்பெண் / 4 பக்கம்)</option>
+            <option value="physics">இயற்பியல் மட்டும் (Physics Only - 50 மதிப்பெண் / 2 பக்கம்)</option>
+            <option value="chemistry">வேதியியல் மட்டும் (Chemistry Only - 50 மதிப்பெண் / 2 பக்கம்)</option>
+            <option value="biology">உயிரியல் மட்டும் (Biology Only - 50 மதிப்பெண் / 2 பக்கம்)</option>
+        </select>
+    </div>
+    <div class="edit-row">
         <label for="examInput">தேர்வுத் தலைப்பு:</label>
         <input type="text" id="examInput" value="பத்தாம் வகுப்பு - அறிவியல் (மாதிரி பொதுத் தேர்வு)">
     </div>
@@ -214,48 +237,48 @@
         <span class="set-badge" id="paperCodeDisplay">வினாத்தாள் குறியீடு: SET - 101</span>
         <div>
             <button type="button" class="btn" id="shuffleBtn">🔀 வினாக்களை மாற்று (Shuffle)</button>
-            <button type="button" class="btn btn-print" id="printBtn">🖨️ 4 பக்கங்களாக அச்சிடு / PDF</button>
+            <button type="button" class="btn btn-print" id="printBtn">🖨️ அச்சிடு / PDF சேமி</button>
         </div>
     </div>
 </div>
 
-<!-- தொடர்ச்சியான 4 பக்க வினாத்தாள் -->
-<div class="paper-sheet" id="continuousPaper">
+<!-- தொடர்ச்சியான வினாத்தாள் -->
+<div class="paper-sheet four-pages" id="continuousPaper">
     <div class="header">
         <h2 id="displaySchoolName" contenteditable="true">அரசு உயர்நிலைப்பள்ளி, பாலவாடி, தருமபுரி மாவட்டம் - 636809</h2>
         <h3 id="displayExamTitle" contenteditable="true">பத்தாம் வகுப்பு - அறிவியல் (மாதிரி பொதுத் தேர்வு)</h3>
         <div class="meta-info">
-            <span>நேரம்: 3.00 மணி</span>
+            <span id="timeDisplay">நேரம்: 3.00 மணி</span>
             <span id="headerCode">Set Code: 101</span>
-            <span>மொத்த மதிப்பெண்கள்: 75</span>
+            <span id="marksDisplay">மொத்த மதிப்பெண்கள்: 75</span>
         </div>
     </div>
 
     <!-- பகுதி I -->
     <div class="section-title">
         <span>பகுதி - I (சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக)</span>
-        <span>12 × 1 = 12</span>
+        <span id="part1Marks">12 × 1 = 12</span>
     </div>
     <div id="part1"></div>
 
-    <!-- பகுதி II (தொடர்ச்சி) -->
+    <!-- பகுதி II -->
     <div class="section-title">
-        <span>பகுதி - II (எவையேனும் 7 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 22 கட்டாய வினா)</span>
-        <span>7 × 2 = 14</span>
+        <span id="part2Title">பகுதி - II (எவையேனும் 7 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 22 கட்டாய வினா)</span>
+        <span id="part2Marks">7 × 2 = 14</span>
     </div>
     <div id="part2"></div>
 
-    <!-- பகுதி III (தொடர்ச்சி) -->
+    <!-- பகுதி III -->
     <div class="section-title">
-        <span>பகுதி - III (எவையேனும் 7 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 32 கட்டாய வினா)</span>
-        <span>7 × 4 = 28</span>
+        <span id="part3Title">பகுதி - III (எவையேனும் 7 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 32 கட்டாய வினா)</span>
+        <span id="part3Marks">7 × 4 = 28</span>
     </div>
     <div id="part3"></div>
 
-    <!-- பகுதி IV (தொடர்ச்சி) -->
+    <!-- பகுதி IV -->
     <div class="section-title">
         <span>பகுதி - IV (அனைத்து வினாக்களுக்கும் விடையளிக்கவும். தேவையான இடங்களில் படம் வரைக)</span>
-        <span>3 × 7 = 21</span>
+        <span id="part4Marks">3 × 7 = 21</span>
     </div>
     <div id="part4"></div>
 </div>
@@ -264,6 +287,7 @@
 document.addEventListener("DOMContentLoaded", function () {
     const schoolInput = document.getElementById("schoolInput");
     const examInput = document.getElementById("examInput");
+    const subjectSelect = document.getElementById("subjectSelect");
     const shuffleBtn = document.getElementById("shuffleBtn");
     const printBtn = document.getElementById("printBtn");
 
@@ -271,32 +295,28 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("displaySchoolName").textContent = schoolInput.value;
         document.getElementById("displayExamTitle").textContent = examInput.value;
         localStorage.setItem("savedSchoolName", schoolInput.value);
-        localStorage.setItem("savedExamTitle", examInput.value);
     }
 
-    schoolInput.addEventListener("input", updateHeader);
-    examInput.addEventListener("input", updateHeader);
-    printBtn.addEventListener("click", function () { window.print(); });
-
-    // நேரடி DOM முறையில் Superscript மற்றும் Subscript உருவாக்கும் செயல்பாடு
-    function appendFormattedText(container, text) {
-        const tokenRegex = /(\b\d+[A-Z][a-z]?\d+\b|10\^[+-]?\d+|SO3-|Na\+|OH-|COO-|[A-Za-z\)]\d+|(?:மீவி|மோல்|லி|K|ms|m|kg|cm|s)[–-]\d+|m2|cm2)/g;
-        let lastIndex = 0;
-        let match;
-
-        while ((match = tokenRegex.exec(text)) !== null) {
-            if (match.index > lastIndex) {
-                container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-            }
-            const token = match[0];
-
-            const isoMatch = token.match(/^(\d+)([A-Z][a-z]?)(\d+)$/);
-            if (isoMatch) {
-                const subEl = document.createElement("sub");
-                subEl.textContent = isoMatch[1];
-                const supEl = document.createElement("sup");
-                supEl.textContent = isoMatch[3];
-                container.appendChild(subEl);
+schoolInput.addEventListener("input", updateHeader);
+examInput.addEventListener("input", updateHeader);
+printBtn.addEventListener("click", function () { window.print(); });
+// Superscript மற்றும் Subscript உருவாக்கும் செயல்பாடு
+function appendFormattedText(container, text) {
+const tokenRegex = /(\b\d+[A-Z][a-z]?\d+\b|10^[+-]?\d+|SO3-|Na+|OH-|COO-|[A-Za-z)]\d+|(?:மீவி|மோல்|லி|K|ms|m|kg|cm|s)[–-]\d+|m2|cm2)/g;
+let lastIndex = 0;
+let match;
+while ((match = tokenRegex.exec(text)) !== null) {
+if (match.index > lastIndex) {
+container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+}
+const token = match[0];
+const isoMatch = token.match(/^(\d+)([A-Z][a-z]?)(\d+)$/);
+if (isoMatch) {
+const subEl = document.createElement("sub");
+subEl.textContent = isoMatch[1];
+const supEl = document.createElement("sup");
+supEl.textContent = isoMatch[3];
+container.appendChild(subEl);
 container.appendChild(document.createTextNode(isoMatch[2]));
 container.appendChild(supEl);
 } else if (token.startsWith("10^")) {
@@ -370,59 +390,53 @@ tbody.appendChild(tr);
 table.appendChild(tbody);
 return table;
 }
-// HTML5 Canvas மூலம் 100% தெளிவான அறிவியல் படங்களை வரையும் செயல்பாடு
+// HTML5 Canvas அறிவியல் படங்கள்
 function createDiagramElement(type) {
 const box = document.createElement("div");
 box.className = "diagram-box";
 const canvas = document.createElement("canvas");
 canvas.width = 280;
-canvas.height = 95;
+canvas.height = 85;
 const ctx = canvas.getContext("2d");
 ctx.fillStyle = "#ffffff";
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 ctx.strokeStyle = "#000000";
 ctx.fillStyle = "#000000";
-ctx.font = "bold 12px sans-serif";
+ctx.font = "bold 11.5px sans-serif";
 if (type === "pollen") {
-// மகரந்தத்தூள் அமைப்பு (Pollen Grain)
-// வெளியுறை (Exine) முட்களுடன்
 ctx.beginPath();
-ctx.arc(85, 48, 32, 0, Math.PI * 2);
+ctx.arc(85, 42, 28, 0, Math.PI * 2);
 ctx.fillStyle = "#f1f5f9";
 ctx.fill();
-ctx.lineWidth = 2;
+ctx.lineWidth = 1.8;
 ctx.stroke();
 for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
 ctx.beginPath();
-ctx.moveTo(85 + Math.cos(a) * 32, 48 + Math.sin(a) * 32);
-ctx.lineTo(85 + Math.cos(a) * 37, 48 + Math.sin(a) * 37);
+ctx.moveTo(85 + Math.cos(a) * 28, 42 + Math.sin(a) * 28);
+ctx.lineTo(85 + Math.cos(a) * 33, 42 + Math.sin(a) * 33);
 ctx.stroke();
 }
-// உள்ளுறை (Intine)
 ctx.beginPath();
-ctx.arc(85, 48, 26, 0, Math.PI * 2);
+ctx.arc(85, 42, 22, 0, Math.PI * 2);
 ctx.fillStyle = "#ffffff";
 ctx.fill();
-ctx.lineWidth = 1.2;
+ctx.lineWidth = 1.1;
 ctx.stroke();
-// உட்கரு (Vegetative Nucleus - D)
 ctx.beginPath();
-ctx.arc(76, 40, 8, 0, Math.PI * 2);
+ctx.arc(76, 35, 7, 0, Math.PI * 2);
 ctx.fillStyle = "#94a3b8";
 ctx.fill();
 ctx.stroke();
-// உருவாக்கும் செல் (Generative Cell - C)
 ctx.beginPath();
-ctx.ellipse(92, 58, 12, 6, 0, 0, Math.PI * 2);
+ctx.ellipse(92, 51, 10, 5, 0, 0, Math.PI * 2);
 ctx.fillStyle = "#cbd5e1";
 ctx.fill();
 ctx.stroke();
-// குறிப்புக் கோடுகள் A, B, C, D
 const pointers = [
-{ x1: 115, y1: 32, x2: 165, y2: 18, label: "A" },
-{ x1: 110, y1: 44, x2: 165, y2: 38, label: "B" },
-{ x1: 103, y1: 58, x2: 165, y2: 58, label: "C" },
-{ x1: 83,  y1: 40, x2: 165, y2: 78, label: "D" }
+{ x1: 112, y1: 28, x2: 165, y2: 16, label: "A" },
+{ x1: 107, y1: 39, x2: 165, y2: 34, label: "B" },
+{ x1: 101, y1: 51, x2: 165, y2: 52, label: "C" },
+{ x1: 82,  y1: 35, x2: 165, y2: 70, label: "D" }
 ];
 ctx.fillStyle = "#000000";
 pointers.forEach(p => {
@@ -433,94 +447,78 @@ ctx.stroke();
 ctx.fillText(p.label, p.x2 + 6, p.y2 + 4);
 });
 } else if (type === "dna") {
-// DNA நியூக்ளியோடைடு அமைப்பு
-ctx.lineWidth = 1.4;
-// பாஸ்பேட் வட்டங்கள் (A)
+ctx.lineWidth = 1.3;
 ctx.fillStyle = "#60a5fa";
-ctx.beginPath(); ctx.arc(40, 32, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.beginPath(); ctx.arc(240, 32, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-// பென்டோஸ் சர்க்கரை ஐங்கோணம் (B)
+ctx.beginPath(); ctx.arc(40, 28, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(240, 28, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 function drawPentagon(cx, cy) {
 ctx.fillStyle = "#f87171";
 ctx.beginPath();
-ctx.moveTo(cx, cy - 11);
-ctx.lineTo(cx + 12, cy - 3);
-ctx.lineTo(cx + 8, cy + 10);
-ctx.lineTo(cx - 8, cy + 10);
-ctx.lineTo(cx - 12, cy - 3);
+ctx.moveTo(cx, cy - 10);
+ctx.lineTo(cx + 11, cy - 3);
+ctx.lineTo(cx + 7, cy + 9);
+ctx.lineTo(cx - 7, cy + 9);
+ctx.lineTo(cx - 11, cy - 3);
 ctx.closePath();
 ctx.fill();
 ctx.stroke();
 }
-drawPentagon(78, 32);
-drawPentagon(202, 32);
-// நைட்ரஜன் காரங்கள் (C)
+drawPentagon(78, 28);
+drawPentagon(202, 28);
 ctx.fillStyle = "#4ade80";
-ctx.fillRect(105, 25, 26, 14); ctx.strokeRect(105, 25, 26, 14);
-ctx.fillRect(149, 25, 26, 14); ctx.strokeRect(149, 25, 26, 14);
-// இணைப்புக் கோடுகள்
+ctx.fillRect(105, 22, 26, 13); ctx.strokeRect(105, 22, 26, 13);
+ctx.fillRect(149, 22, 26, 13); ctx.strokeRect(149, 22, 26, 13);
 ctx.beginPath();
-ctx.moveTo(48, 32); ctx.lineTo(66, 32);
-ctx.moveTo(90, 32); ctx.lineTo(105, 32);
-ctx.moveTo(175, 32); ctx.lineTo(190, 32);
-ctx.moveTo(214, 32); ctx.lineTo(232, 32);
+ctx.moveTo(47.5, 28); ctx.lineTo(67, 28);
+ctx.moveTo(89, 28); ctx.lineTo(105, 28);
+ctx.moveTo(175, 28); ctx.lineTo(191, 28);
+ctx.moveTo(213, 28); ctx.lineTo(232.5, 28);
 ctx.stroke();
-// ஹைட்ரஜன் பிணைப்பு (D)
 ctx.setLineDash([2, 2]);
 ctx.beginPath();
-ctx.moveTo(131, 29); ctx.lineTo(149, 29);
-ctx.moveTo(131, 35); ctx.lineTo(149, 35);
+ctx.moveTo(131, 25); ctx.lineTo(149, 25);
+ctx.moveTo(131, 31); ctx.lineTo(149, 31);
 ctx.stroke();
 ctx.setLineDash([]);
-// A, B, C, D எழுத்துக்கள்
 ctx.fillStyle = "#000000";
-ctx.fillText("A", 36, 58);
-ctx.fillText("B", 74, 58);
-ctx.fillText("C", 114, 58);
-ctx.fillText("D", 136, 58);
-ctx.font = "bold 11px sans-serif";
-ctx.fillText("DNA நியூக்ளியோடைடு அமைப்பு", 62, 82);
+ctx.fillText("A", 36, 52);
+ctx.fillText("B", 74, 52);
+ctx.fillText("C", 114, 52);
+ctx.fillText("D", 136, 52);
+ctx.font = "bold 10.5px sans-serif";
+ctx.fillText("DNA நியூக்ளியோடைடு அமைப்பு", 62, 74);
 }
 box.appendChild(canvas);
 return box;
 }
+// பாடம் வாரியாகப் பிரிக்கப்பட்ட முழு வினா வங்கி
 const questionBank = {
+physics: {
 mcq: [
-{ q: "C2H5OH + 3 O2 → 2 CO2 + 3 H2O என்பது", opts: ["அ) எத்தனால் ஒடுக்கம்", "ஆ) எத்தனால் எரிதல்", "இ) எத்தனாயிக் அமிலம் ஆக்சிஜனேற்றம்", "ஈ) எத்தனேல் ஆக்சிஜனேற்றம்"] },
+{ q: "புற்றுநோய் சிகிச்சையில் பயன்படும் கதிரியக்க ஐசோடோப்பு _____________", opts: ["அ) ரேடியோ அயோடின்", "ஆ) ரேடியோ கார்பன்", "இ) ரேடியோ கோபால்ட்", "ஈ) ரேடியோ நிக்கல்"] },
 { q: "காற்றில் ஒலியின் திசைவேகம் 330 மீவி-1. அதன் வெப்பநிலை இரட்டிப்பாக்கப்பட்டு, அழுத்தம் பாதியாகக் குறைக்கப்பட்டால் ஒலியின் திசைவேகம் காண்க.", opts: ["அ) 330 மீவி-1", "ஆ) 165 மீவி-1", "இ) 330 × √2 மீவி-1", "ஈ) 320 × √2 மீவி-1"] },
-{ q: "துருவின் வாய்ப்பாடு _________", opts: ["அ) FeO.xH2O", "ஆ) FeO4.xH2O", "இ) Fe2O3.xH2O", "ஈ) FeO"] },
-{ q: "ஒரு மோல் எலக்ட்ரான் என்பது ___________ எலக்ட்ரான்களைக் குறிக்கிறது.", opts: ["அ) 6.023 × 10^23", "ஆ) 6.023 × 10^-23", "இ) 3.011 × 10^23", "ஈ) 12.046 × 10^23"] },
+{ q: "மின்தடையின் SI அலகு", opts: ["அ) மோ", "ஆ) ஜூல்", "இ) ஓம்", "ஈ) ஓம் மீட்டர்"] },
+{ q: "சொல் அகராதியில் உள்ள சிறிய எழுத்துகளைப் படிப்பதற்கு உகந்த லென்சு எது?", opts: ["அ) 5 செ.மீ குவிய தூரம் கொண்ட குவிலென்சு", "ஆ) 5 செ.மீ குவிய தூரம் கொண்ட குழிலென்சு", "இ) 10 செ.மீ குவிய தூரம் கொண்ட குவிலென்சு", "ஈ) 10 செ.மீ குவிய தூரம் கொண்ட குழிலென்சு"] },
+{ q: "ராக்கெட் ஏவுதலில் _______________ விதி/கள் பயன்படுத்தப்படுகிறது.", opts: ["அ) நியூட்டனின் மூன்றாம் விதி", "ஆ) நியூட்டனின் பொது ஈர்ப்பியல் விதி", "இ) நேர்க்கோட்டு உந்த மாறாக் கோட்பாடு", "ஈ) அ மற்றும் இ"] },
 { q: "பொது வாயு மாறிலியின் மதிப்பு", opts: ["அ) 3.81 J மோல்-1K-1", "ஆ) 8.03 J மோல்-1K-1", "இ) 1.38 J மோல்-1K-1", "ஈ) 8.31 J மோல்-1K-1"] },
-{ q: "ஒரு கரைசலின் pH மதிப்பு 3 எனில், அதன் (OH-) ஹைடிராக்சைடு அயனி செறிவு என்ன?", opts: ["அ) 1 × 10^-3 M", "ஆ) 3 M", "இ) 1 × 10^-11 M", "ஈ) 11 M"] },
 { q: "அணுக்கரு சிதைவு வினையில் 6X12 α சிதைவு ZYA எனில் A மற்றும் Z ன் மதிப்பு", opts: ["அ) 8, 6", "ஆ) 8, 4", "இ) 4, 8", "ஈ) காண இயலாது"] },
 { q: "1.25 × 10^4 Hz அதிர்வெண் உடைய ஒலியானது 344 மீவி-1 வேகத்தில் பரவுகிறது எனில், அதன் அலை நீளம்?", opts: ["அ) 27.52 மீ", "ஆ) 275.2 மீ", "இ) 0.02752 மீ", "ஈ) 2.752 மீ"] },
-{ q: "20Ca40 தனிமத்தின் உட்கருவில்", opts: ["அ) 20 புரோட்டான் 40 நியூட்ரான்", "ஆ) 20 புரோட்டான் 20 நியூட்ரான்", "இ) 20 புரோட்டான் 40 எலக்ட்ரான்", "ஈ) 20 புரோட்டான் 20 எலக்ட்ரான்"] },
-{ q: "டிடர்ஜெண்ட்டின் அயனி பகுதி", opts: ["அ) COO- Na+", "ஆ) SO3- Na+", "இ) OH-", "ஈ) COOH"] },
+{ q: "கிலோ வாட் மணி என்பது எதனுடைய அலகு?", opts: ["அ) மின்தடை எண்", "ஆ) மின் கடத்து திறன்", "இ) மின் ஆற்றல்", "ஈ) மின் திறன்"] },
+{ q: "காமினி அணுக்கரு உலை அமைந்துள்ள இடம்", opts: ["அ) கல்பாக்கம்", "ஆ) கூடங்குளம்", "இ) மும்பை", "ஈ) இராஜஸ்தான்"] },
 { q: "புவிஈர்ப்பு முடுக்கம் g ன் அலகு ms-2 ஆகும். இது கீழ்காண் அலகுகளில் எதற்கு சமமாகும்?", opts: ["அ) cms-1", "ஆ) NKg-1", "இ) N m2 kg-1", "ஈ) cm2 s-2"] },
-{ q: "ஹெக்சாபிளாய்டி கோதுமையில் (2n = 6x = 42) ஒற்றை மயம் (n) மற்றும் அடிப்படைத் தொகுதி (x) குரோமோசோம் எண்ணிக்கை முறையே", opts: ["அ) n = 7 மற்றும் x = 21", "ஆ) n = 21 மற்றும் x = 21", "இ) n = 7 மற்றும் x = 7", "ஈ) n = 21 மற்றும் x = 7"] },
-{ q: "விபத்து காரணமாக ‘O’ இரத்த வகையைச் சார்ந்த ஒருவருக்கு அதிக இரத்த இழப்பு ஏற்படுகிறது. அவருக்கு எந்த இரத்த வகையை மருத்துவர் செலுத்துவார்?", opts: ["அ) ‘O’ வகை", "ஆ) ‘AB’ வகை", "இ) A அல்லது B வகை", "ஈ) அனைத்து வகை"] },
-{ q: "தலைமைச் சுரப்பி எனப்படுவது எது?", opts: ["அ) பினியல் சுரப்பி", "ஆ) பிட்யூட்டரி சுரப்பி", "இ) தைராய்டு சுரப்பி", "ஈ) அட்ரினல் சுரப்பி"] },
-{ q: "DNA வை வெட்டப் பயன்படும் நொதி __________", opts: ["அ) கத்திரிக்கோல்", "ஆ) ரெஸ்ட்ரிக்ஸன் எண்டோ நியூக்ளியேஸ்", "இ) கத்தி", "ஈ) RNA நொதிகள்"] },
-{ q: "இதயத்தின் இதயம் என அழைக்கப்படுவது ____", opts: ["அ) SA கணு", "ஆ) AV கணு", "இ) பர்கின்ஜி இழைகள்", "ஈ) ஹிஸ் கற்றைகள்"] }
+{ q: "ஒரு லென்சின் திறன் -4D எனில் அதன் குவியத்தொலைவு", opts: ["அ) 4 மீ", "ஆ) -40 மீ", "இ) -0.25 மீ", "ஈ) -2.5 மீ"] }
 ],
 twoMark: [
 { text: "நிலைமம் என்பது யாது? அதன் வகைகள் யாவை?" },
+{ text: "நிறை – எடை, இவற்றை வேறுபடுத்துக." },
 { text: "ராலே சிதறல் விதியைக் கூறுக." },
 { text: "ஸ்நெல் விதியைக் கூறுக." },
+{ text: "வானம் ஏன் நீல நிறமாகத் தோன்றுகிறது?" },
+{ text: "பாயில் விதியைக் கூறுக." },
 { text: "உண்மை வெப்ப விரிவு குணகம் என்றால் என்ன? மேலும் அதன் அலகினை எழுதுக." },
 { text: "ஓம் விதி வரையறு." },
 { text: "அலைநீளம் 0.20 மீ உடைய ஒலியானது 331 மீவி-1 வேகத்தில் பரவுகிறது எனில், அதன் அதிர்வெண் என்ன?" },
 { text: "92U238 என்ற தனிமம் ஆல்பா சிதைவிற்கு உட்படுகிறது எனில் சேய் தனிமத்தில் உள்ள நியூட்ரான்களின் எண்ணிக்கையைக் கணக்கிடு." },
-{ text: "அணுக்கட்டு எண் – வரையறு." },
-{ text: "துரு என்பது என்ன? துரு உருவாகுவதன் சமன்பாட்டை தருக." },
-{ text: "MgSO4.7H2O உப்பை வெப்பப்படுத்தும் போது என்ன நிகழ்கிறது? சமன்பாட்டைத் தருவி." },
-{ text: "சுவாச ஈவு என்றால் என்ன?" },
-{ text: "ஒளிச்சேர்க்கையின் ஒட்டு மொத்த சமன்பாட்டை எழுதுக." },
-{ text: "முயலின் பல் வாய்ப்பாட்டினை எழுதுக." },
-{ text: "இதய வால்வுகளின் முக்கியத்துவம் என்ன?" },
-{ text: "மூவிணைவு - வரையறு." }
-],
-twoMarkTable: [
 {
 text: "பொருத்துக:",
 table: {
@@ -532,7 +530,129 @@ rows: [
 ["4", "C-14", "தைராய்டு நோய்"]
 ]
 }
+}
+],
+compulsoryTwoMark: [
+"5 கிகி நிறையுள்ள பொருளொன்றின் நேர்க்கோட்டு உந்தம் 2.5 கிகி மீவி-1 எனில் அதன் திசைவேகத்தை கணக்கிடுக.",
+"12 கூலும் மின்னூட்டம் 5 விநாடி நேரம் ஒரு மின்விளக்கின் வழியாக பாய்கிறது எனில் அதன் வழியே செல்லும் மின்னோட்டத்தின் அளவு என்ன?",
+"30 வோல்ட் மின்னழுத்த வேறுபாடு கொண்ட ஒரு கடத்தியின் முனைகளுக்கு இடையே 2 ஆம்பியர் மின்னோட்டம் செல்கிறது எனில் அதன் மின்தடையை காண்க."
+],
+fourMark: [
+{ text: "பொது ஈர்ப்பியல் விதியின் பயன்பாட்டினை விவரி." },
+{ text: "கிட்டப்பார்வை மற்றும் தூரப்பார்வை குறைபாடுகளை வேறுபடுத்துக." },
+{ text: "ஒளியின் ஏதேனும் ஐந்து பண்புகளைக் கூறுக." },
+{ text: "LED விளக்கின் நன்மைகளை பட்டியலிடுக." },
+{ text: "எதிரொலியின் மருத்துவ பயன்களைக் கூறுக." },
+{ text: "வாயுக்களில் ஒலியின் திசைவேகத்தைப் பாதிக்கும் காரணிகள் எவை?" },
+{ text: "இயற்கை மற்றும் செயற்கை கதிரியக்கத்தின் ஏதேனும் நான்கு பண்புகளை எழுதுக." }
+],
+compulsoryFourMark: [
+"5Ω மின்தடை கொண்ட மின் சூடேற்றி ஒரு மின் மூலத்துடன் இணைக்கப்படுகிறது. 6A மின்னோட்டமானது இந்த சூடேற்றி வழியாக பாய்கிறது எனில் 5 நிமிடங்களில் உருவாகும் வெப்பத்தின் அளவை காண்க.",
+"2 கிகி நிறையுடைய ஒரு கதிரியக்கப் பொருளானது அணுக்கரு இணைவின்போது வெளியாகும் மொத்த ஆற்றலைக் கணக்கிடுக."
+],
+sevenMark: [
+"ராக்கெட் ஏவுதலை விளக்குக.",
+"நியூட்டனின் இயக்கத்திற்கான விதிகளை விளக்குக.",
+"பொது ஈர்ப்பியல் விதியினை கூறுக. அதன் கணிதவியல் சூத்திரத்தை தருவிக்க.",
+"திரவத்தின் உண்மை வெப்ப விரிவு மற்றும் தோற்ற வெப்ப விரிவினை அளவிடும் சோதனையை தெளிவான படத்துடன் விவரி.",
+"அணுக்கரு உலை என்றால் என்ன? அதன் இன்றியமையாத பாகங்களின் செயல்பாடுகளை விவரிக்க.",
+"ஆல்பா, பீட்டா மற்றும் காமாக் கதிர்களின் பண்புகளை ஒப்பிடுக."
+]
 },
+chemistry: {
+mcq: [
+{ q: "C2H5OH + 3 O2 → 2 CO2 + 3 H2O என்பது", opts: ["அ) எத்தனால் ஒடுக்கம்", "ஆ) எத்தனால் எரிதல்", "இ) எத்தனாயிக் அமிலம் ஆக்சிஜனேற்றம்", "ஈ) எத்தனேல் ஆக்சிஜனேற்றம்"] },
+{ q: "குறிப்பிட்ட வெப்பநிலையில், அழுத்தத்தை அதிகரிக்கும் போது நீர்மத்தில் வாயுவின் கரைதிறன் ____________.", opts: ["அ) மாற்றமில்லை", "ஆ) அதிகரிக்கிறது", "இ) குறைகிறது", "ஈ) வினை இல்லை"] },
+{ q: "ஹேலஜன் குடும்பம் எந்த தொகுதியைச் சேர்ந்தது?", opts: ["அ) 17வது", "ஆ) 15வது", "இ) 18வது", "ஈ) 16வது"] },
+{ q: "1 மோல் நைட்ரஜன் அணுவின் நிறை", opts: ["அ) 28 amu", "ஆ) 14 amu", "இ) 28 கி", "ஈ) 14 கி"] },
+{ q: "துருவின் வாய்ப்பாடு _________", opts: ["அ) FeO.xH2O", "ஆ) FeO4.xH2O", "இ) Fe2O3.xH2O", "ஈ) FeO"] },
+{ q: "ஒரு மோல் எலக்ட்ரான் என்பது ___________ எலக்ட்ரான்களைக் குறிக்கிறது.", opts: ["அ) 6.023 × 10^23", "ஆ) 6.023 × 10^-23", "இ) 3.011 × 10^23", "ஈ) 12.046 × 10^23"] },
+{ q: "ஒரு கரைசலின் pH மதிப்பு 3 எனில், அதன் (OH-) ஹைடிராக்சைடு அயனி செறிவு என்ன?", opts: ["அ) 1 × 10^-3 M", "ஆ) 3 M", "இ) 1 × 10^-11 M", "ஈ) 11 M"] },
+{ q: "20Ca40 தனிமத்தின் உட்கருவில்", opts: ["அ) 20 புரோட்டான் 40 நியூட்ரான்", "ஆ) 20 புரோட்டான் 20 நியூட்ரான்", "இ) 20 புரோட்டான் 40 எலக்ட்ரான்", "ஈ) 20 புரோட்டான் 20 எலக்ட்ரான்"] },
+{ q: "டிடர்ஜெண்ட்டின் அயனி பகுதி", opts: ["அ) COO- Na+", "ஆ) SO3- Na+", "இ) OH-", "ஈ) COOH"] },
+{ q: "எரி சாராயம் என்பது ஒரு நீர்ம கரைசல். இதிலுள்ள எத்தனாலின் சதவீதம் -------", opts: ["அ) 95.5 %", "ஆ) 75.5 %", "இ) 55.5 %", "ஈ) 45.5 %"] },
+{ q: "இரசக்கலவை உருவாக்கலில் தேவைப்படும் முக்கியமான உலோகம் _________", opts: ["அ) Ag", "ஆ) Hg", "இ) Mg", "ஈ) Al"] },
+{ q: "நவீன ஆவர்த்தன விதியின் அடிப்படை _________", opts: ["அ) அணு எண்", "ஆ) அணு நிறை", "இ) ஐசோடோப்பின் நிறை", "ஈ) நியூட்ரானின் எண்ணிக்கை"] }
+],
+twoMark: [
+{ text: "ஒப்பு அணு நிறை – வரையறு." },
+{ text: "அணுக்கட்டு எண் – வரையறு." },
+{ text: "துரு என்பது என்ன? துரு உருவாகுவதன் சமன்பாட்டை தருக." },
+{ text: "MgSO4.7H2O உப்பை வெப்பப்படுத்தும் போது என்ன நிகழ்கிறது? சமன்பாட்டைத் தருவி." },
+{ text: "இருமடிக் கரைசல் என்றால் என்ன?" },
+{ text: "நீரேறிய உப்பு - வரையறு." },
+{ text: "நடுநிலையாக்கல் வினை என்றால் என்ன? எடுத்துக்காட்டு தருக." },
+{ text: "எத்தனாலின் பயன்கள் இரண்டினை எழுதுக." },
+{ text: "வளைய பியூட்டேனின் அமைப்பு வாய்ப்பாட்டை எழுதுக." },
+{ text: "அம்மோனியாவில் உள்ள நைட்ரஜனின் சதவீத இயைபைக் கண்டறிக." }
+],
+compulsoryTwoMark: [
+"100கி நீரில் 25கி சர்க்கரையைக் கரைத்து ஒரு கரைசல் தயாரிக்கப்படுகிறது. அதன் கரைபொருளின் நிறை சதவீதத்தைக் காண்க.",
+"கார்பன் டை ஆக்சைடின் ஒப்பு மூலக்கூறு நிறையை கணக்கிடு.",
+"நீரின் ஒப்பு மூலக்கூறு நிறையை கணக்கிடு."
+],
+fourMark: [
+{ text: "நவீன அணுக்கொள்கையின் கோட்பாடுகளை எழுதுக." },
+{ text: "உலோக அரிமானத்தைத் தடுக்கும் முறைகள் யாவை?" },
+{ text: "ஈரம் உறிஞ்சும் சேர்மங்களுக்கும், ஈரம் உறிஞ்சிக் கரையும் சேர்மங்களுக்கும் இடையேயான வேறுபாடுகள் யாவை?" },
+{ text: "கரைதிறனை பாதிக்கும் பல்வேறு காரணிகள் பற்றி குறிப்பு வரைக." },
+{ text: "ஒரு வினையின் வினைவேகத்தை பாதிக்கும் காரணிகளை விளக்குக." },
+{ text: "சோப்பு மற்றும் டிடர்ஜெண்ட்டை வேறுபடுத்துக." },
+{ text: "படிவரிசை என்றால் என்ன? படிவரிசை சேர்மங்களின் மூன்று பண்புகளைக் கூறுக." },
+{
+text: "கொடுக்கப்பட்டுள்ள சேர்மங்களின் வினைசெயல் தொகுதி மற்றும் பின்னொட்டுகளை அட்டவணையில் நிரப்புக:",
+table: {
+headers: ["சேர்மம்", "வினைசெயல் தொகுதி", "பின்னொட்டு"],
+rows: [
+["ஆல்கஹால்", "", ""],
+["ஆல்டிஹைடு", "", ""],
+["கீட்டோன்", "", ""],
+["கார்பாக்சிலிக் அமிலம்", "", ""]
+]
+}
+}
+],
+compulsoryFourMark: [
+"1.0 × 10^-4 மோலார் செறிவுள்ள HNO3 கரைசலின் pH மதிப்பை கணக்கிடுக.",
+"கால்சியம் கார்பனேட்டில் உள்ள ஒவ்வொரு தனிமத்தின் சதவீத இயைபைக் காண்க. (Ca = 40, C = 12, O = 16).",
+"180கி நீரில், 45கி சோடியம் குளோரைடைக் கரைத்து ஒரு கரைசல் தயாரிக்கப்படுகிறது. கரைபொருளின் நிறை சதவீதத்தை காண்க."
+],
+sevenMark: [
+"நவீன அணுக்கொள்கையின் கோட்பாடுகளை எழுதுக.",
+"அவகேட்ரோ விதியின் பயன்பாடுகளை எழுதுக.",
+"இரட்டை இடப்பெயர்ச்சி வினையின் வகைகளை தகுந்த எடுத்துக்காட்டுடன் விளக்குக.",
+"அன்றாட வாழ்வில் pH எவ்வாறு முக்கிய பங்கு வகிக்கிறது?",
+"கரும்பு சாறிலிருந்து எத்தனால் எவ்வாறு தயாரிக்கப்படுகிறது?",
+"சோப்பின் தூய்மையாக்கல் முறையை விளக்குக."
+]
+},
+biology: {
+mcq: [
+{ q: "ஒளிச்சேர்க்கையின் போது எந்த நிலையில் ஆக்ஸிஜன் உற்பத்தியாகிறது?", opts: ["அ) ATP யானது ADP யாக மாறும் போது", "ஆ) CO2 நிலை நிறுத்தப்படும் போது", "இ) நீர்மூலக்கூறுகள் பிளக்கப்படும் போது", "ஈ) இவை அனைத்திலும்"] },
+{ q: "தலைமைச் சுரப்பி எனப்படுவது எது?", opts: ["அ) பினியல் சுரப்பி", "ஆ) பிட்யூட்டரி சுரப்பி", "இ) தைராய்டு சுரப்பி", "ஈ) அட்ரினல் சுரப்பி"] },
+{ q: "ஹெக்சாபிளாய்டி கோதுமையில் (2n = 6x = 42) ஒற்றை மயம் (n) மற்றும் அடிப்படைத் தொகுதி (x) குரோமோசோம் எண்ணிக்கை முறையே", opts: ["அ) n = 7 மற்றும் x = 21", "ஆ) n = 21 மற்றும் x = 21", "இ) n = 7 மற்றும் x = 7", "ஈ) n = 21 மற்றும் x = 7"] },
+{ q: "விபத்து காரணமாக ‘O’ இரத்த வகையைச் சார்ந்த ஒருவருக்கு அதிக இரத்த இழப்பு ஏற்படுகிறது. அவருக்கு எந்த இரத்த வகையை மருத்துவர் செலுத்துவார்?", opts: ["அ) ‘O’ வகை", "ஆ) ‘AB’ வகை", "இ) A அல்லது B வகை", "ஈ) அனைத்து வகை"] },
+{ q: "DNA வை வெட்டப் பயன்படும் நொதி __________", opts: ["அ) கத்திரிக்கோல்", "ஆ) ரெஸ்ட்ரிக்ஸன் எண்டோ நியூக்ளியேஸ்", "இ) கத்தி", "ஈ) RNA நொதிகள்"] },
+{ q: "இதயத்தின் இதயம் என அழைக்கப்படுவது ____", opts: ["அ) SA கணு", "ஆ) AV கணு", "இ) பர்கின்ஜி இழைகள்", "ஈ) ஹிஸ் கற்றைகள்"] },
+{ q: "வட்டார இன தாவரவியல் என்னும் சொல்லை முதன் முதலில் அறிமுகப்படுத்தியவர்", opts: ["அ) கொரானா", "ஆ) J.W. கார்ஸ்பெர்கர்", "இ) ரொனால்டு ராஸ்", "ஈ) ஹியூகோ டி விரிஸ்"] },
+{ q: "காஸ்பேரியன் பட்டைகள் வேரின் _________ பகுதியில் காணப்படுகிறது.", opts: ["அ) புறணி", "ஆ) பித்", "இ) பெரிசைக்கிள்", "ஈ) அகத்தோல்"] },
+{ q: "இலைகள் மூலம் இனப்பெருக்கம் செய்யும் தாவரம் ---------------------", opts: ["அ) வெங்காயம்", "ஆ) வேம்பு", "இ) இஞ்சி", "ஈ) பிரையோஃபில்லம்"] },
+{ q: "அட்டையின் உடலில் உள்ள கண்டங்களின் எண்ணிக்கை", opts: ["அ) 23", "ஆ) 33", "இ) 38", "ஈ) 30"] },
+{ q: "ஒகசாகி துண்டுகளை ஒன்றாக இணைப்பது ____________", opts: ["அ) ஹெலிகேஸ்", "ஆ) டி.என்.ஏ பாலிமெரேஸ்", "இ) ஆர்.என்.ஏ பிரைமர்", "ஈ) டி.என்.ஏ லிகேஸ்"] },
+{ q: "உலக புகையிலை எதிர்ப்பு தினம்", opts: ["அ) மே 31", "ஆ) ஜூன் 6", "இ) ஏப்ரல் 22", "ஈ) அக்டோபர் 2"] }
+],
+twoMark: [
+{ text: "சுவாச ஈவு என்றால் என்ன?" },
+{ text: "ஒளிச்சேர்க்கையின் ஒட்டு மொத்த சமன்பாட்டை எழுதுக." },
+{ text: "முயலின் பல் வாய்ப்பாட்டினை எழுதுக." },
+{ text: "CNS –ன் விரிவாக்கம் என்ன?" },
+{ text: "இதய வால்வுகளின் முக்கியத்துவம் என்ன?" },
+{ text: "பின் மூளையின் பாகங்கள் யாவை?" },
+{ text: "வேதியியல் தூதுவர்கள் என்பவை யாவை?" },
+{ text: "மூவிணைவு - வரையறு." },
+{ text: "அல்லோசோம்கள் என்றால் என்ன?" },
+{ text: "ஒகசாகி துண்டுகள் என்றால் என்ன?" },
+{ text: "ஆர்க்கியாப்டெரிக்ஸ் இணைப்பு உயிரியாக ஏன் கருதப்படுகிறது?" },
 {
 text: "பொருத்துக:",
 table: {
@@ -547,37 +667,18 @@ rows: [
 }
 ],
 compulsoryTwoMark: [
-"5 கிகி நிறையுள்ள பொருளொன்றின் நேர்க்கோட்டு உந்தம் 2.5 கிகி மீவி-1 எனில் அதன் திசைவேகத்தை கணக்கிடுக.",
-"12 கூலும் மின்னூட்டம் 5 விநாடி நேரம் ஒரு மின்விளக்கின் வழியாக பாய்கிறது எனில் அதன் வழியே செல்லும் மின்னோட்டத்தின் அளவு என்ன?",
-"100கி நீரில் 25கி சர்க்கரையைக் கரைத்து ஒரு கரைசல் தயாரிக்கப்படுகிறது. அதன் கரைபொருளின் நிறை சதவீதத்தைக் காண்க.",
-"30 வோல்ட் மின்னழுத்த வேறுபாடு கொண்ட ஒரு கடத்தியின் முனைகளுக்கு இடையே 2 ஆம்பியர் மின்னோட்டம் செல்கிறது எனில் அதன் மின்தடையை காண்க."
+"ஒரு மகரந்தத்தூளிலிருந்து இரண்டு ஆண் கேமீட்டுகள் மட்டும் உருவாகிறது எனில், பத்து சூல்களை கருவுறச் செய்ய எத்தனை மகரந்தத்தூள்கள் தேவைப்படும்?",
+"இதய சுழற்சியின் நிகழ்வானது 0.8 வினாடிகளில் நிறைவடைகிறது எனில், ஒவ்வொரு நிகழ்வின் கால அளவையும் குறிப்பிடுக?"
 ],
 fourMark: [
-{ text: "கிட்டப்பார்வை மற்றும் தூரப்பார்வை குறைபாடுகளை வேறுபடுத்துக." },
-{ text: "ஒளியின் ஏதேனும் ஐந்து பண்புகளைக் கூறுக." },
-{ text: "LED விளக்கின் நன்மைகளை பட்டியலிடுக." },
-{ text: "எதிரொலியின் மருத்துவ பயன்களைக் கூறுக." },
-{ text: "நவீன அணுக்கொள்கையின் கோட்பாடுகளை எழுதுக." },
-{ text: "உலோக அரிமானத்தைத் தடுக்கும் முறைகள் யாவை?" },
-{ text: "ஈரம் உறிஞ்சும் சேர்மங்களுக்கும், ஈரம் உறிஞ்சிக் கரையும் சேர்மங்களுக்கும் இடையேயான வேறுபாடுகள் யாவை?" },
-{ text: "சோப்பு மற்றும் டிடர்ஜெண்ட்டை வேறுபடுத்துக." },
 { text: "அட்டையில் காணப்படும் ஒட்டுண்ணி தகவமைப்புகளை எழுதுக." },
+{ text: "இரத்தத்தின் பணிகளைப் பட்டியலிடுக." },
 { text: "தமனிகளும், சிரைகளும் அமைப்பின் அடிப்படையில் எவ்வாறு வேறுபடுகின்றன?" },
-{ text: "மருத்துவத்துறையில் உயிர் தொழில்நுட்பவியலின் முக்கியத்துவத்தை எழுதுக." }
-],
-fourMarkVisual: [
-{
-text: "கொடுக்கப்பட்டுள்ள சேர்மங்களின் வினைசெயல் தொகுதி மற்றும் பின்னொட்டுகளை அட்டவணையில் நிரப்புக:",
-table: {
-headers: ["சேர்மம்", "வினைசெயல் தொகுதி", "பின்னொட்டு"],
-rows: [
-["ஆல்கஹால்", "", ""],
-["ஆல்டிஹைடு", "", ""],
-["கீட்டோன்", "", ""],
-["கார்பாக்சிலிக் அமிலம்", "", ""]
-]
-}
-},
+{ text: "நீராவிப்போக்கு என்றால் என்ன? நீராவிப்போக்கின் முக்கியத்துவத்தை எழுதுக." },
+{ text: "நியூரான்கள் அவற்றின் அமைப்பின் அடிப்படையில் எவ்வாறு வகைப்படுத்தப்பட்டுள்ளது என்று விளக்குக." },
+{ text: "ஜிப்ரல்லின்களின் வாழ்வியல் விளைவுகளை எழுதுக." },
+{ text: "வட்டார இன தாவரவியல் என்பதனை வரையறுத்து அதன் முக்கியத்துவத்தை எழுதுக." },
+{ text: "மருத்துவத்துறையில் உயிர் தொழில்நுட்பவியலின் முக்கியத்துவத்தை எழுதுக." },
 {
 text: "கொடுக்கப்பட்டுள்ள மகரந்தத்தூள் படத்தில் A, B, C மற்றும் D ஆகிய பாகங்களை அடையாளம் காணவும்:",
 diagram: "pollen"
@@ -588,34 +689,18 @@ diagram: "dna"
 }
 ],
 compulsoryFourMark: [
-"1.0 × 10^-4 மோலார் செறிவுள்ள HNO3 கரைசலின் pH மதிப்பை கணக்கிடுக.",
-"5Ω மின்தடை கொண்ட மின் சூடேற்றி ஒரு மின் மூலத்துடன் இணைக்கப்படுகிறது. 6A மின்னோட்டமானது இந்த சூடேற்றி வழியாக பாய்கிறது எனில் 5 நிமிடங்களில் உருவாகும் வெப்பத்தின் அளவை காண்க.",
-"கால்சியம் கார்பனேட்டில் உள்ள ஒவ்வொரு தனிமத்தின் சதவீத இயைபைக் காண்க. (Ca = 40, C = 12, O = 16).",
-"2 கிகி நிறையுடைய ஒரு கதிரியக்கப் பொருளானது அணுக்கரு இணைவின்போது வெளியாகும் மொத்த ஆற்றலைக் கணக்கிடுக."
+"தூய நெட்டைப் பட்டாணிச் செடியானது தூய குட்டைப் பட்டாணிச் செடியுடன் கலப்பினம் செய்யப்பட்டது. இதன் மூலம் கிடைத்த F1 தாவரம் கலப்பினம் செய்யப்பட்டு F2 தாவரங்களை உருவாக்கியது. அ) F1 தாவரங்கள் எவற்றை ஒத்து இருந்தன? ஆ) F2 சந்ததியில் தோன்றிய நெட்டை மற்றும் குட்டைத் தாவரங்களின் விகிதம் என்ன?",
+"செந்திலுக்கு, அதிக இரத்த அழுத்தம், பிதுங்கிய கண்கள் மற்றும் அதிகமான உடல் வெப்பநிலை உள்ளது. இந்நிலைக்குக் காரணமான நாளமில்லாச் சுரப்பியை அடையாளம் கண்டு அதில் சுரக்கும் எந்த ஹார்மோன் இந்நிலைக்குக் காரணம் எனக் கண்டறிந்து எழுதுக."
 ],
 sevenMark: [
-[
-"ராக்கெட் ஏவுதலை விளக்குக.",
-"நியூட்டனின் இயக்கத்திற்கான விதிகளை விளக்குக.",
-"திரவத்தின் உண்மை வெப்ப விரிவு மற்றும் தோற்ற வெப்ப விரிவினை அளவிடும் சோதனையை தெளிவான படத்துடன் விவரி.",
-"அணுக்கரு உலை என்றால் என்ன? அதன் இன்றியமையாத பாகங்களின் செயல்பாடுகளை விவரிக்க.",
-"ஆல்பா, பீட்டா மற்றும் காமாக் கதிர்களின் பண்புகளை ஒப்பிடுக."
-],
-[
-"நவீன அணுக்கொள்கையின் கோட்பாடுகளை எழுதுக.",
-"அவகேட்ரோ விதியின் பயன்பாடுகளை எழுதுக.",
-"இரட்டை இடப்பெயர்ச்சி வினையின் வகைகளை தகுந்த எடுத்துக்காட்டுடன் விளக்குக.",
-"கரும்பு சாறிலிருந்து எத்தனால் எவ்வாறு தயாரிக்கப்படுகிறது?",
-"சோப்பின் தூய்மையாக்கல் முறையை விளக்குக."
-],
-[
 "ஒரு வித்திலைத் தாவர வேர் மற்றும் இரு வித்திலைத் தாவர வேர் வேறுபடுத்துக.",
 "மனித இதயத்தின் அமைப்பு மற்றும் செயல்படும் விதத்தினை விவரி.",
 "நியூரானின் அமைப்பை படத்துடன் விவரி.",
 "மூளையின் அமைப்பையும் பணிகளையும் விளக்குக.",
-"டிஎன்ஏ அமைப்பு எவ்வாறு உருவாகியுள்ளது? டிஎன்ஏ வின் உயிரியல் முக்கியத்துவம் யாது?"
+"டிஎன்ஏ அமைப்பு எவ்வாறு உருவாகியுள்ளது? டிஎன்ஏ வின் உயிரியல் முக்கியத்துவம் யாது?",
+"புகைப் பிடித்தலின் ஆபத்துகள் மற்றும் புகையிலையின் தீய விளைவுகள் பற்றி விளக்குக."
 ]
-]
+}
 };
 function shuffle(array) {
 const arr = array.slice();
@@ -628,13 +713,62 @@ arr[j] = temp;
 return arr;
 }
 function generatePaper() {
+const subject = subjectSelect.value;
+const paperSheet = document.getElementById("continuousPaper");
 const randomCode = Math.floor(100 + Math.random() * 900);
 document.getElementById("paperCodeDisplay").textContent = "வினாத்தாள் குறியீடு: SET - " + randomCode;
 document.getElementById("headerCode").textContent = "Set Code: " + randomCode;
-// 1. பகுதி I (12 ஒரு மதிப்பெண் வினாக்கள்)
+// பாடம் சார்ந்த அமைப்புகள் (அனைத்தும் = 75 மதிப்பெண், தனிப் பாடம் = 50 மதிப்பெண்)
+let mcqPool = [], twoMarkPool = [], comp2Pool = [], fourMarkPool = [], comp4Pool = [], sevenMarkPools = [];
+let mcqCount = 12, twoCount = 9, fourCount = 9, sevenCount = 3;
+if (subject === "all") {
+paperSheet.className = "paper-sheet four-pages";
+examInput.value = "பத்தாம் வகுப்பு - அறிவியல் (மாதிரி பொதுத் தேர்வு)";
+document.getElementById("timeDisplay").textContent = "நேரம்: 3.00 மணி";
+document.getElementById("marksDisplay").textContent = "மொத்த மதிப்பெண்கள்: 75";
+document.getElementById("part1Marks").textContent = "12 × 1 = 12";
+document.getElementById("part2Title").textContent = "பகுதி - II (எவையேனும் 7 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 22 கட்டாய வினா)";
+document.getElementById("part2Marks").textContent = "7 × 2 = 14";
+document.getElementById("part3Title").textContent = "பகுதி - III (எவையேனும் 7 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 32 கட்டாய வினா)";
+document.getElementById("part3Marks").textContent = "7 × 4 = 28";
+document.getElementById("part4Marks").textContent = "3 × 7 = 21";
+mcqPool = [].concat(questionBank.physics.mcq, questionBank.chemistry.mcq, questionBank.biology.mcq);
+twoMarkPool = [].concat(questionBank.physics.twoMark, questionBank.chemistry.twoMark, questionBank.biology.twoMark);
+comp2Pool = [].concat(questionBank.physics.compulsoryTwoMark, questionBank.chemistry.compulsoryTwoMark, questionBank.biology.compulsoryTwoMark);
+fourMarkPool = [].concat(questionBank.physics.fourMark, questionBank.chemistry.fourMark, questionBank.biology.fourMark);
+comp4Pool = [].concat(questionBank.physics.compulsoryFourMark, questionBank.chemistry.compulsoryFourMark, questionBank.biology.compulsoryFourMark);
+sevenMarkPools = [questionBank.physics.sevenMark, questionBank.chemistry.sevenMark, questionBank.biology.sevenMark];
+} else {
+paperSheet.className = "paper-sheet two-pages";
+const subNames = {
+physics: "பத்தாம் வகுப்பு - இயற்பியல் (அலகுத் தேர்வு வினாத்தாள்)",
+chemistry: "பத்தாம் வகுப்பு - வேதியியல் (அலகுத் தேர்வு வினாத்தாள்)",
+biology: "பத்தாம் வகுப்பு - உயிரியல் (அலகுத் தேர்வு வினாத்தாள்)"
+};
+examInput.value = subNames[subject];
+document.getElementById("timeDisplay").textContent = "நேரம்: 2.00 மணி";
+document.getElementById("marksDisplay").textContent = "மொத்த மதிப்பெண்கள்: 50";
+mcqCount = 10; twoCount = 5; fourCount = 3; sevenCount = 2;
+document.getElementById("part1Marks").textContent = "10 × 1 = 10";
+document.getElementById("part2Title").textContent = "பகுதி - II (எவையேனும் 5 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 16 கட்டாய வினா)";
+document.getElementById("part2Marks").textContent = "5 × 2 = 10";
+document.getElementById("part3Title").textContent = "பகுதி - III (எவையேனும் 4 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 20 கட்டாய வினா)";
+document.getElementById("part3Marks").textContent = "4 × 4 = 16";
+document.getElementById("part4Marks").textContent = "2 × 7 = 14";
+const data = questionBank[subject];
+mcqPool = data.mcq;
+twoMarkPool = data.twoMark;
+comp2Pool = data.compulsoryTwoMark;
+fourMarkPool = data.fourMark;
+comp4Pool = data.compulsoryFourMark;
+const shuffled7 = shuffle(data.sevenMark);
+sevenMarkPools = [shuffled7.slice(0, 3), shuffled7.slice(3, 6)];
+}
+updateHeader();
+// 1. பகுதி I
 const part1Container = document.getElementById("part1");
 part1Container.innerHTML = "";
-shuffle(questionBank.mcq).slice(0, 12).forEach((item, index) => {
+shuffle(mcqPool).slice(0, mcqCount).forEach((item, index) => {
 const qDiv = document.createElement("div");
 qDiv.className = "question-item";
 const titleDiv = document.createElement("div");
@@ -653,43 +787,39 @@ optGrid.appendChild(optDiv);
 qDiv.appendChild(optGrid);
 part1Container.appendChild(qDiv);
 });
-// 2. பகுதி II (வினா 13 - 22)
+// 2. பகுதி II
 const part2Container = document.getElementById("part2");
 part2Container.innerHTML = "";
-const selected2Text = shuffle(questionBank.twoMark).slice(0, 8);
-const selected2Table = shuffle(questionBank.twoMarkTable)[0];
-const part2Combined = shuffle(selected2Text.concat([selected2Table]));
-part2Combined.forEach((item, index) => {
+let qNum = mcqCount + 1;
+shuffle(twoMarkPool).slice(0, twoCount).forEach((item) => {
 const qDiv = document.createElement("div");
 qDiv.className = "question-item";
 const strongNum = document.createElement("strong");
-strongNum.textContent = (index + 13) + ". ";
+strongNum.textContent = qNum + ". ";
 qDiv.appendChild(strongNum);
 appendFormattedText(qDiv, item.text);
 if (item.table) {
 qDiv.appendChild(createTableElement(item.table.headers, item.table.rows));
 }
 part2Container.appendChild(qDiv);
+qNum++;
 });
-const comp2Text = shuffle(questionBank.compulsoryTwoMark)[0];
 const comp2Div = document.createElement("div");
 comp2Div.className = "question-item";
-const strong22 = document.createElement("strong");
-strong22.textContent = "22. (கட்டாய வினா) ";
-comp2Div.appendChild(strong22);
-appendFormattedText(comp2Div, comp2Text);
+const strongComp2 = document.createElement("strong");
+strongComp2.textContent = qNum + ". (கட்டாய வினா) ";
+comp2Div.appendChild(strongComp2);
+appendFormattedText(comp2Div, shuffle(comp2Pool)[0]);
 part2Container.appendChild(comp2Div);
-// 3. பகுதி III (வினா 23 - 32 - இதில் அட்டவணை மற்றும் படம் இரண்டும் கண்டிப்பாக வரும்)
+qNum++;
+// 3. பகுதி III
 const part3Container = document.getElementById("part3");
 part3Container.innerHTML = "";
-const selected4Text = shuffle(questionBank.fourMark).slice(0, 7);
-const selected4Visuals = shuffle(questionBank.fourMarkVisual).slice(0, 2);
-const part3Combined = shuffle(selected4Text.concat(selected4Visuals));
-part3Combined.forEach((item, index) => {
+shuffle(fourMarkPool).slice(0, fourCount).forEach((item) => {
 const qDiv = document.createElement("div");
 qDiv.className = "question-item";
 const strongNum = document.createElement("strong");
-strongNum.textContent = (index + 23) + ". ";
+strongNum.textContent = qNum + ". ";
 qDiv.appendChild(strongNum);
 appendFormattedText(qDiv, item.text);
 if (item.table) {
@@ -699,26 +829,27 @@ if (item.diagram) {
 qDiv.appendChild(createDiagramElement(item.diagram));
 }
 part3Container.appendChild(qDiv);
+qNum++;
 });
-const comp4Text = shuffle(questionBank.compulsoryFourMark)[0];
 const comp4Div = document.createElement("div");
 comp4Div.className = "question-item";
-const strong32 = document.createElement("strong");
-strong32.textContent = "32. (கட்டாய வினா) ";
-comp4Div.appendChild(strong32);
-appendFormattedText(comp4Div, comp4Text);
+const strongComp4 = document.createElement("strong");
+strongComp4.textContent = qNum + ". (கட்டாய வினா) ";
+comp4Div.appendChild(strongComp4);
+appendFormattedText(comp4Div, shuffle(comp4Pool)[0]);
 part3Container.appendChild(comp4Div);
-// 4. பகுதி IV (வினா 33 - 35)
+qNum++;
+// 4. பகுதி IV
 const part4Container = document.getElementById("part4");
 part4Container.innerHTML = "";
-questionBank.sevenMark.forEach((subjectPool, index) => {
-const pair = shuffle(subjectPool).slice(0, 2);
+sevenMarkPools.slice(0, sevenCount).forEach((pool) => {
+const pair = shuffle(pool).slice(0, 2);
 const qDiv = document.createElement("div");
 qDiv.className = "question-item";
 qDiv.style.marginBottom = "10px";
 const divA = document.createElement("div");
 const strongA = document.createElement("strong");
-strongA.textContent = (index + 33) + ". (அ) ";
+strongA.textContent = qNum + ". (அ) ";
 divA.appendChild(strongA);
 appendFormattedText(divA, pair[0]);
 const divOr = document.createElement("div");
@@ -733,14 +864,13 @@ qDiv.appendChild(divA);
 qDiv.appendChild(divOr);
 qDiv.appendChild(divB);
 part4Container.appendChild(qDiv);
+qNum++;
 });
 }
+subjectSelect.addEventListener("change", generatePaper);
 shuffleBtn.addEventListener("click", generatePaper);
 if (localStorage.getItem("savedSchoolName")) {
 schoolInput.value = localStorage.getItem("savedSchoolName");
-}
-if (localStorage.getItem("savedExamTitle")) {
-examInput.value = localStorage.getItem("savedExamTitle");
 }
 updateHeader();
 generatePaper();
